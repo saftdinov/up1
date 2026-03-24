@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Система учета научной деятельности</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Navigation */
+        .nav {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+        }
+
+        .nav-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .nav-btn:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .nav-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem 2rem;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: #333;
+            padding-bottom: 0.5rem;
+            border-bottom: 3px solid #667eea;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e9ecef;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 0.75rem 2rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        /* Table */
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .table th,
+        .table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        /* Login Page */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .login-box {
+            background: white;
+            padding: 3rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-title {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #333;
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        /* Actions */
+        .actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Login Page -->
+<div id="loginPage" class="login-container">
+    <div class="login-box">
+        <h1 class="login-title">🔐 Вход в систему</h1>
+        <form id="loginForm">
+            <div class="form-group">
+                <label>Логин</label>
+                <input type="text" class="form-control" placeholder="Введите логин" required>
+            </div>
+            <div class="form-group">
+                <label>Пароль</label>
+                <input type="password" class="form-control" placeholder="Введите пароль" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Войти</button>
+        </form>
+    </div>
+</div>
+
+<!-- Main Application -->
+<div id="app" style="display: none;">
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">📚 Учет научной деятельности</div>
+            <div class="user-info">
+                <span>👤 <span id="userName">Сотрудник научного отдела</span></span>
+                <button class="logout-btn" onclick="logout()">Выйти</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-content">
+            <button class="nav-btn active" onclick="showSection('dashboard')">📊 Главная</button>
+            <button class="nav-btn" onclick="showSection('students')">🎓 Аспиранты</button>
+            <button class="nav-btn" onclick="showSection('publications')">📝 Публикации</button>
+            <button class="nav-btn" onclick="showSection('thesis')">📖 Диссертации</button>
+            <button class="nav-btn" onclick="showSection('reports')">📈 Отчеты</button>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container">
+
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalStudents">45</div>
+                    <div class="stat-label">Аспирантов</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalPublications">328</div>
+                    <div class="stat-label">Публикаций</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalThesis">12</div>
+                    <div class="stat-label">Защит в этом году</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalSupervisors">18</div>
+                    <div class="stat-label">Научных руководителей</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">📋 Быстрые действия</h2>
+                <div class="actions">
+                    <button class="btn btn-primary" onclick="showSection('students'); openModal('addStudentModal')">+ Добавить аспиранта</button>
+                    <button class="btn btn-success" onclick="showSection('publications'); openModal('addPublicationModal')">+ Добавить публикацию</button>
+                    <button class="btn btn-primary" onclick="showSection('reports')">📊 Сформировать отчет</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Students Section -->
+        <section id="students" class="section">
+            <div class="card">
+                <h2 class="card-title">🎓 Аспиранты</h2>
+                <div class="actions">
+                    <input type="text" class="form-control search-box" placeholder="🔍 Поиск аспиранта..." id="searchStudent">
+                    <button class="btn btn-primary" onclick="openModal('addStudentModal')">+ Добавить</button>
+                </div>
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>ФИО</th>
+                        <th>Кафедра</th>
+                        <th>Научный руководитель</th>
+                        <th>Год поступления</th>
+                        <th>Статус</th>
+                        <th>Действия</th>
+                    </tr>
+                    </thead>
+                    <tbody id="studentsTable">
+                    <tr>
+                        <td>Иванов Иван Иванович</td>
+                        <td>Информационные технологии</td>
+                        <td>Петров П.П.</td>
+                        <td>2022</td>
+                        <td><span class="badge badge-warning">Пишет</span></td>
+                        <td>
+                            <button class="btn btn-primary" style="padding: 0.5rem 1rem;">Просмотр</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Сидорова Анна Петровна</td>
+                        <td>Физика</td>
+                        <td>Смирнова А.А.</td>
+                        <td>2021</td>
+                        <td><span class="badge badge-info">Предзащита</span></td>
+                        <td>
+                            <button class="btn btn-primary" style="padding: 0.5rem 1rem;">Просмотр</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Козлов Дмитрий Сергеевич</td>
+                        <td>Математика</td>
+                        <td>Иванов И.И.</td>
+                        <td>2020</td>
+                        <td><span class="badge badge-success">Защищена</span></td>
+                        <td>
+                            <button class="btn btn-primary" style="padding: 0.5rem 1rem;">Просмотр</button>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Publications Section -->
+        <section id="publications" class="section">
+            <div class="card">
+                <h2 class="card-title">📝 Публикации аспирантов</h2>
+                <div class="actions">
+                    <input type="text" class="form-control search-box" placeholder="🔍 Поиск публикации...">
+                    <button class="btn btn-success" onclick="openModal('addPublicationModal')">+ Добавить публикацию</button>
+                </div>
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>Название</th>
+                        <th>Аспирант</th>
+                        <th>Издание</th>
+                        <th>Год</th>
+                        <th>Индекс</th>
+                        <th>Действия</th>
+                    </tr>
+                    </thead>
+                    <tbody id="publicationsTable">
+                    <tr>
+                        <td>Методы машинного обучения в анализе данных</td>
+                        <td>Иванов И.И.</td>
+                        <td>Журнал ИИ, №5</td>
+                        <td>2024</td>
+                        <td><span class="badge badge-info">РИНЦ</span></td>
+                        <td>
+                            <button class="btn btn-primary" style="padding: 0.5rem 1rem;">Просмотр</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Нейронные сети для распознавания образов</td>
+                        <td>Сидорова А.П.</td>
+                        <td>Scopus Conference</td>
+                        <td>2024</td>
+                        <td><span class="badge badge-success">Scopus</span></td>
+                        <td>
+                            <button class="btn btn-primary" style="padding: 0.5rem 1rem;">Просмотр</button>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Thesis Section -->
+        <section id="thesis" class="section">
+            <div class="card">
+                <h2 class="card-title">📖 Диссертации</h2>
+                <div class="actions">
+                    <input type="text" class="form-control search-box" placeholder="🔍 Поиск диссертации...">
+                </div>
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>Аспирант</th>
+                        <th>Тема</th>
+                        <th>Специальность ВАК</th>
+                        <th>Статус</th>
+                        <th>Дата защиты</th>
+                        <th>Действия</th>
+                    </tr>
+                    </thead>
+                    <tbody id="thesisTable">
+                    <tr>
+                        <td>Иванов Иван Иванович</td>
+                        <td>Разработка алгоритмов искусственного интеллекта</td>
+                        <td>05.13.01</td>
+                        <td><span class="badge badge-warning">Пишется</span></td>
+                        <td>-</td>
+                        <td>
+                            <button class="btn btn-primary" style="padding: 0.5rem 1rem;">Редактировать</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Сидорова Анна Петровна</td>
+                        <td>Квантовые вычисления в криптографии</td>
+                        <td>05.13.18</td>
+                        <td><span class="badge badge-info">Предзащита</span></td>
+                        <td>15.04.2025</td>
+                        <td>
+                            <button class="btn btn-primary" style="padding: 0.5rem 1rem;">Редактировать</button>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reports" class="section">
+            <div class="card">
+                <h2 class="card-title">📈 Формирование отчетов</h2>
+                <form id="reportForm">
+                    <div class="form-group">
+                        <label>Тип отчета</label>
+                        <select class="form-control">
+                            <option>Отчет по защитам диссертаций</option>
+                            <option>Отчет по публикациям</option>
+                            <option>Отчет по аспирантам</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Период с</label>
+                        <input type="date" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Период по</label>
+                        <input type="date" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Фильтры</label>
+                        <select class="form-control" multiple style="height: 100px;">
+                            <option>По кафедре</option>
+                            <option>По специальности ВАК</option>
+                            <option>По научному руководителю</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">📊 Сформировать отчет</button>
+                    <button type="button" class="btn btn-success">📧 Отправить по email</button>
+                </form>
+            </div>
+        </section>
+
+    </div>
+</div>
+
+<!-- Modal: Add Student -->
+<div id="addStudentModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>➕ Добавить аспиранта</h2>
+            <button class="close-btn" onclick="closeModal('addStudentModal')">&times;</button>
+        </div>
+        <form>
+            <div class="form-group">
+                <label>ФИО *</label>
+                <input type="text" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Кафедра *</label>
+                <input type="text" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Научный руководитель *</label>
+                <select class="form-control" required>
+                    <option value="">Выберите руководителя</option>
+                    <option>Петров Петр Петрович</option>
+                    <option>Смирнова Анна Александровна</option>
+                    <option>Иванов Иван Иванович</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Год поступления *</label>
+                <input type="number" class="form-control" min="2020" max="2026" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+            <button type="button" class="btn" onclick="closeModal('addStudentModal')" style="margin-left: 1rem;">Отмена</button>
+        </form>
+    </div>
+</div>
+
+<!-- Modal: Add Publication -->
+<div id="addPublicationModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>➕ Добавить публикацию</h2>
+            <button class="close-btn" onclick="closeModal('addPublicationModal')">&times;</button>
+        </div>
+        <form>
+            <div class="form-group">
+                <label>Название публикации *</label>
+                <input type="text" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Аспирант *</label>
+                <select class="form-control" required>
+                    <option value="">Выберите аспиранта</option>
+                    <option>Иванов Иван Иванович</option>
+                    <option>Сидорова Анна Петровна</option>
+                    <option>Козлов Дмитрий Сергеевич</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Тип публикации</label>
+                <select class="form-control">
+                    <option>Журнал</option>
+                    <option>Сборник</option>
+                    <option>Конференция</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Наименование издания *</label>
+                <input type="text" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Год *</label>
+                <input type="number" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Индекс цитирования</label>
+                <select class="form-control">
+                    <option>РИНЦ</option>
+                    <option>Scopus</option>
+                    <option>WoS</option>
+                    <option>Нет</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-success">Сохранить</button>
+            <button type="button" class="btn" onclick="closeModal('addPublicationModal')" style="margin-left: 1rem;">Отмена</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Login
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        document.getElementById('loginPage').style.display = 'none';
+        document.getElementById('app').style.display = 'block';
+    });
+
+    // Logout
+    function logout() {
+        document.getElementById('app').style.display = 'none';
+        document.getElementById('loginPage').style.display = 'flex';
+    }
+
+    // Navigation
+    function showSection(sectionId) {
+        // Hide all sections
+        document.querySelectorAll('.section').forEach(section => {
+            section.classList.remove('active');
+        });
+
+        // Show selected section
+        document.getElementById(sectionId).classList.add('active');
+
+        // Update nav buttons
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        event.target.classList.add('active');
+    }
+
+    // Modal
+    function openModal(modalId) {
+        document.getElementById(modalId).classList.add('active');
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).classList.remove('active');
+    }
+
+    // Close modal on outside click
+    window.onclick = function(event) {
+        if (event.target.classList.contains('modal')) {
+            event.target.classList.remove('active');
+        }
+    }
+
+    // Form submissions
+    document.querySelectorAll('form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Данные сохранены!');
+            closeModal('addStudentModal');
+            closeModal('addPublicationModal');
+        });
+    });
+
+    // Report generation
+    document.getElementById('reportForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        alert('Отчет сформирован! Скачивание начнется автоматически.');
+    });
+</script>
+
+</body>
+</html>
